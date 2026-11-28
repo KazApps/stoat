@@ -1,0 +1,18 @@
+[workspace.package]
+authors = ["Ciekce", "KazApps"]
+license = "GPL-3"
+readme = "README.md"
+edition = "2024"
+
+[workspace]
+members = [
+    "crates/stoat",
+    "crates/stoatformat",
+]
+resolver = "3"
+
+[profile.release]
+opt-level = 3
+lto = "fat"
+codegen-units = 1
+panic = "abort"
