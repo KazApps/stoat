@@ -57,8 +57,9 @@ namespace stoat {
             return 0;
         }
 
-        std::tuple<usize, usize, usize, usize> kingrel_index(const Position& pos, Move move) {
-            const auto ksq = pos.kingSq(pos.stm().flip());
+        template <bool kFriend>
+        std::tuple<usize, usize, usize, usize> kingRelativeIndex(const Position& pos, Move move) {
+            const auto ksq = pos.kingSq(kFriend ? pos.stm() : pos.stm().flip());
             const auto pt = [&] {
                 if (move.isDrop()) {
                     return move.dropPiece();
@@ -78,7 +79,8 @@ namespace stoat {
         std::memset(m_drop.data(), 0, sizeof(m_drop));
         std::memset(m_continuation.data(), 0, sizeof(m_continuation));
         std::memset(m_capture.data(), 0, sizeof(m_capture));
-        std::memset(m_kingrel.data(), 0, sizeof(m_kingrel));
+        std::memset(m_friendKingRelative.data(), 0, sizeof(m_friendKingRelative));
+        std::memset(m_enemyKingRelative.data(), 0, sizeof(m_enemyKingRelative));
     }
 
     i32 HistoryTables::mainNonCaptureScore(const Position& pos, Move move) const {
@@ -107,7 +109,8 @@ namespace stoat {
         score += conthistScore(continuations, ply, pos, move, 2);
         score += conthistScore(continuations, ply, pos, move, 3);
 
-        score += kingrel(pos, move);
+        score += friendKingRelative(pos, move);
+        score += enemyKingRelative(pos, move);
 
         return score;
     }
@@ -126,7 +129,8 @@ namespace stoat {
         }
 
         updateNonCaptureConthistScore(continuations, ply, pos, move, bonus);
-        kingrel(pos, move).update(bonus);
+        friendKingRelative(pos, move).update(bonus);
+        enemyKingRelative(pos, move).update(bonus);
     }
 
     void HistoryTables::updateNonCaptureConthistScore(
@@ -149,13 +153,23 @@ namespace stoat {
         m_capture[move.isPromo()][move.from().idx()][move.to().idx()][captured.idx()].update(bonus);
     }
 
-    HistoryEntry& HistoryTables::kingrel(const Position& pos, Move move) {
-        const auto [c, p, f, r] = kingrel_index(pos, move);
-        return m_kingrel[c][p][f][r];
+    HistoryEntry& HistoryTables::friendKingRelative(const Position& pos, Move move) {
+        const auto [c, p, f, r] = kingRelativeIndex<true>(pos, move);
+        return m_friendKingRelative[c][p][f][r];
     }
 
-    HistoryEntry HistoryTables::kingrel(const Position& pos, Move move) const {
-        const auto [c, p, f, r] = kingrel_index(pos, move);
-        return m_kingrel[c][p][f][r];
+    HistoryEntry HistoryTables::friendKingRelative(const Position& pos, Move move) const {
+        const auto [c, p, f, r] = kingRelativeIndex<true>(pos, move);
+        return m_friendKingRelative[c][p][f][r];
+    }
+
+    HistoryEntry& HistoryTables::enemyKingRelative(const Position& pos, Move move) {
+        const auto [c, p, f, r] = kingRelativeIndex<false>(pos, move);
+        return m_enemyKingRelative[c][p][f][r];
+    }
+
+    HistoryEntry HistoryTables::enemyKingRelative(const Position& pos, Move move) const {
+        const auto [c, p, f, r] = kingRelativeIndex<false>(pos, move);
+        return m_enemyKingRelative[c][p][f][r];
     }
 } // namespace stoat
