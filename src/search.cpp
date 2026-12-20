@@ -690,6 +690,17 @@ namespace stoat {
             return ttEntry.score;
         }
 
+        if (!kRootNode && !pos.isInCheck()) {
+            if (const auto dropMate = pos.dropMate()) {
+                if constexpr (kPvNode) {
+                    pv.moves[0] = dropMate;
+                    pv.length = 1;
+                }
+
+                return kScoreMate - ply - 1;
+            }
+        }
+
         auto bestMove = kNullMove;
         auto bestScore = -kScoreInf;
 

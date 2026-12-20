@@ -354,6 +354,91 @@ namespace stoat {
         return key;
     }
 
+    Move Position::dropMate() const {
+        assert(!isInCheck());
+
+        const auto stm = this->stm();
+        const auto nstm = stm.flip();
+        const auto& hand = this->hand(stm);
+
+        if (hand.empty()) {
+            return kNullMove;
+        }
+
+        const auto ksq = kingSq(nstm);
+        const auto occ = occupancy();
+
+        for (const auto pt :
+             {PieceTypes::kRook,
+              PieceTypes::kBishop,
+              PieceTypes::kGold,
+              PieceTypes::kSilver,
+              PieceTypes::kKnight,
+              PieceTypes::kLance})
+        {
+            if (hand.count(pt) == 0) {
+                continue;
+            }
+
+            auto checkCandidates = attacks::pieceAttacks(pt, ksq, nstm, occ) & ~occ;
+
+            if (pt != PieceTypes::kKnight) {
+                checkCandidates &= attacks::kingAttacks(ksq);
+            }
+
+            while (!checkCandidates.empty()) {
+                const auto to = checkCandidates.popLsb();
+                const auto afterOcc = (occ | to.bit()) ^ ksq.bit();
+                const auto attacks = attacks::pieceAttacks(pt, to, stm, afterOcc);
+
+                if (pt != PieceTypes::kKnight && !isAttacked(to, stm, afterOcc)) {
+                    continue;
+                }
+
+                const auto canEscape = [&] {
+                    auto escapes = attacks::kingAttacks(ksq) & ~colorBb(nstm) & ~attacks & ~to.bit();
+
+                    while (!escapes.empty()) {
+                        if (!isAttacked(escapes.popLsb(), stm, afterOcc)) {
+                            return true;
+                        }
+                    }
+
+                    return false;
+                }();
+
+                if (canEscape) {
+                    continue;
+                }
+
+                const auto canTakeDropped = [&] {
+                    auto takerCandidates = attackersTo(to, nstm) & ~ksq.bit();
+                    const auto pinned = this->pinned(nstm);
+
+                    while (!takerCandidates.empty()) {
+                        const auto from = takerCandidates.popLsb();
+
+                        if (pinned.getSquare(from) && !rayIntersecting(from, ksq).getSquare(to)) {
+                            continue;
+                        }
+
+                        return true;
+                    }
+
+                    return false;
+                }();
+
+                if (canTakeDropped) {
+                    continue;
+                }
+
+                return Move::makeDrop(pt, to);
+            }
+        }
+
+        return kNullMove;
+    }
+
     SennichiteStatus Position::testSennichite(
         bool cuteChessWorkaround,
         std::span<const u64> keyHistory,

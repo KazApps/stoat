@@ -270,6 +270,8 @@ namespace stoat {
             return m_kingSquares;
         }
 
+        [[nodiscard]] Move dropMate() const;
+
         [[nodiscard]] SennichiteStatus testSennichite(
             bool cuteChessWorkaround,
             std::span<const u64> keyHistory,
