@@ -638,6 +638,12 @@ namespace stoat {
         const auto ttMove =
             (kRootNode && thread.rootDepth > 1) ? thread.rootMoves[thread.pvIdx].pv.moves[0] : ttEntry.move;
 
+        if (!ttPv && ttMove && !pos.isInCheck() && !curr.excluded && std::abs(ttEntry.score) < kScoreMaxMate
+            && ttEntry.score >= beta + 300 && ttEntry.depth >= depth - 4 && pos.isPseudolegal(ttEntry.move))
+        {
+            return ttEntry.score;
+        }
+
         const bool improving = [&] {
             if (pos.isInCheck()) {
                 return false;
@@ -682,12 +688,6 @@ namespace stoat {
                     return score > kScoreWin ? beta : score;
                 }
             }
-        }
-
-        if (!ttPv && ttMove && !pos.isInCheck() && !curr.excluded && std::abs(ttEntry.score) < kScoreMaxMate
-            && ttEntry.score >= beta + 300 && ttEntry.depth >= depth - 4 && pos.isPseudolegal(ttEntry.move))
-        {
-            return ttEntry.score;
         }
 
         auto bestMove = kNullMove;
