@@ -136,8 +136,8 @@ namespace stoat {
 
         // [stm][promo][from][to]
         util::MultiArray<HistoryEntry, Colors::kCount, 2, Squares::kCount, Squares::kCount> m_nonCaptureNonDrop{};
-        // [dropped piece][drop square]
-        util::MultiArray<HistoryEntry, Pieces::kCount, Squares::kCount> m_drop{};
+        // [dropped piece][drop square][enemy threat]
+        util::MultiArray<HistoryEntry, Pieces::kCount, Squares::kCount, 2> m_drop{};
 
         // [drop][prev piece][to]
         util::MultiArray<ContinuationSubtable, 2, Pieces::kCount, Squares::kCount> m_continuation{};

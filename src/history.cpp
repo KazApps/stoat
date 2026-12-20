@@ -83,7 +83,8 @@ namespace stoat {
 
     i32 HistoryTables::mainNonCaptureScore(const Position& pos, Move move) const {
         if (move.isDrop()) {
-            return m_drop[move.dropPiece().withColor(pos.stm()).idx()][move.to().idx()];
+            return m_drop[move.dropPiece().withColor(pos.stm()).idx()][move.to().idx()]
+                         [pos.isAttacked(move.to(), pos.stm().flip())];
         } else {
             return m_nonCaptureNonDrop[pos.stm().idx()][move.isPromo()][move.from().idx()][move.to().idx()];
         }
@@ -98,7 +99,8 @@ namespace stoat {
         i32 score{};
 
         if (move.isDrop()) {
-            score += m_drop[move.dropPiece().withColor(pos.stm()).idx()][move.to().idx()];
+            score += m_drop[move.dropPiece().withColor(pos.stm()).idx()][move.to().idx()]
+                           [pos.isAttacked(move.to(), pos.stm().flip())];
         } else {
             score += m_nonCaptureNonDrop[pos.stm().idx()][move.isPromo()][move.from().idx()][move.to().idx()];
         }
@@ -120,7 +122,9 @@ namespace stoat {
         HistoryScore bonus
     ) {
         if (move.isDrop()) {
-            m_drop[move.dropPiece().withColor(pos.stm()).idx()][move.to().idx()].update(bonus);
+            m_drop[move.dropPiece().withColor(pos.stm()).idx()][move.to().idx()]
+                  [pos.isAttacked(move.to(), pos.stm().flip())]
+                      .update(bonus);
         } else {
             m_nonCaptureNonDrop[pos.stm().idx()][move.isPromo()][move.from().idx()][move.to().idx()].update(bonus);
         }
