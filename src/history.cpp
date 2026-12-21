@@ -57,7 +57,7 @@ namespace stoat {
             return 0;
         }
 
-        std::tuple<usize, usize, usize, usize> kingRelIndices(const Position& pos, Move move) {
+        std::tuple<usize, usize, usize, usize, usize> kingRelIndices(const Position& pos, Move move) {
             const auto ksq = pos.kingSq(pos.stm().flip());
             const auto pt = [&] {
                 if (move.isDrop()) {
@@ -69,7 +69,13 @@ namespace stoat {
                 return move.isPromo() ? piece.promoted().type() : piece.type();
             }();
 
-            return {pos.stm().idx(), pt.idx(), move.to().file() - ksq.file() + 8, move.to().rank() - ksq.rank() + 8};
+            return {
+                pos.stm().idx(),
+                move.isDrop(),
+                pt.idx(),
+                move.to().file() - ksq.file() + 8,
+                move.to().rank() - ksq.rank() + 8
+            };
         }
     } // namespace
 
@@ -150,12 +156,12 @@ namespace stoat {
     }
 
     HistoryEntry& HistoryTables::kingRelEntry(const Position& pos, Move move) {
-        const auto [color, pt, file, rank] = kingRelIndices(pos, move);
-        return m_kingRel[color][pt][file][rank];
+        const auto [color, drop, pt, file, rank] = kingRelIndices(pos, move);
+        return m_kingRel[color][drop][pt][file][rank];
     }
 
     HistoryEntry HistoryTables::kingRelEntry(const Position& pos, Move move) const {
-        const auto [color, pt, file, rank] = kingRelIndices(pos, move);
-        return m_kingRel[color][pt][file][rank];
+        const auto [color, drop, pt, file, rank] = kingRelIndices(pos, move);
+        return m_kingRel[color][drop][pt][file][rank];
     }
 } // namespace stoat

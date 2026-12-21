@@ -145,7 +145,7 @@ namespace stoat {
         // [promo][from][to][captured]
         util::MultiArray<HistoryEntry, 2, Squares::kCount, Squares::kCount, PieceTypes::kCount> m_capture{};
 
-        // [stm][piece][king relative file][king relative rank]
-        util::MultiArray<HistoryEntry, Colors::kCount, PieceTypes::kCount, 17, 17> m_kingRel{};
+        // [stm][drop][piece][king relative file][king relative rank]
+        util::MultiArray<HistoryEntry, Colors::kCount, 2, PieceTypes::kCount, 17, 17> m_kingRel{};
     };
 } // namespace stoat
